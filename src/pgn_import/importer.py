@@ -5,8 +5,10 @@ from anki.decks import DeckId
 from aqt.addcards import NotetypeId
 import chess
 
+from pgn_import.collector import Collector
+from pgn_import.visitor import Visitor
 
-class Collector:
+class Importer:
 	"""Import multiple PGN files into a deck."""
 
 	def __init__(
@@ -39,6 +41,11 @@ class Collector:
 		) -> tuple[int, int, int]:
 		"""Run the import and return the number of inserted, updated, and deleted cards."""
 
+		collector = Collector(colour)
+		visitor = Visitor(collector, drop_white_variations, drop_black_variations)
+		for filename in filenames:
+			self._read_study(filename, visitor)
+
 		tags: list[str] = []
 		if tag:
 			if hasattr(self.collection, 'tags') and hasattr(
@@ -47,3 +54,9 @@ class Collector:
 				tags = self.collection.tags.split(tag)
 			else:
 				tags = [t for t in tag.strip().split() if t]
+
+	def _read_study(self, filename: str, visitor: Visitor):
+		with open(filename, 'r', encoding='utf-8') as f:
+			while chess.pgn.read_game(f, Visitor=lambda: visitor) is not None:
+				pass
+
