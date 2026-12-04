@@ -79,7 +79,7 @@ def describe_game_serialising():
 			assert 'f' in root
 			assert root['f'] == fen
 
-	def describe_navigation():
+def describe_navigation():
 		game = Game()
 
 		node = game.add_variation(chess.Move.from_uci('e2e4'))
@@ -89,7 +89,7 @@ def describe_game_serialising():
 		node.add_variation(chess.Move.from_uci('f1c4'))
 		node.add_variation(chess.Move.from_uci('f1b5'))
 
-		# Add a variation.
+		# Add a variation that transposes into the position after 2... Nc6.
 		node = game.add_variation(chess.Move.from_uci('g1f3'))
 		node = node.add_variation(chess.Move.from_uci('b8c6'))
 		node = node.add_variation(chess.Move.from_uci('e2e4'))
@@ -97,6 +97,19 @@ def describe_game_serialising():
 
 		serialiser = CardSerialiser()
 		game_dump = serialiser.serialise(game)
+
+		# BFS index map for this game:
+		# 0: root
+		# 1: 1. e4       (parent 0)
+		# 2: 1. Nf3      (parent 0)
+		# 3: 1... e5     (parent 1)
+		# 4: 1... Nc6    (parent 2)
+		# 5: 2. Nf3      (parent 3)
+		# 6: 2. e4       (parent 4)
+		# 7: 2... Nc6    (parent 5 -> position after 1. e4 e5 2. Nf3 Nc6)
+		# 8: 2... e5     (parent 6 -> transposes to node 7)
+		# 9: 3. Bc4      (parent 7)
+		# 10: 3. Bb5     (parent 7)
 
 		def it_should_have_11_nodes():
 			assert len(game_dump) == 11
@@ -108,12 +121,35 @@ def describe_game_serialising():
 			assert root['x'] == 1
 
 		def it_should_follow_the_main_line():
-			assert 'p' in game_dump[1]
 			assert game_dump[1]['p'] == 0
-			assert 'x' in game_dump[1]
 			assert game_dump[1]['x'] == 3
 
-			assert 'p' in game_dump[3]
 			assert game_dump[3]['p'] == 1
-			assert 'x' in game_dump[3]
 			assert game_dump[3]['x'] == 5
+
+			assert game_dump[5]['p'] == 3
+			assert game_dump[5]['x'] == 7
+
+			assert game_dump[7]['p'] == 5
+			assert game_dump[7]['x'] == 9
+
+		def it_should_link_siblings_and_stop_at_the_last_leaf():
+			assert game_dump[9]['p'] == 7
+			assert game_dump[9]['x'] == 10
+
+			assert game_dump[10]['p'] == 7
+			assert 'x' not in game_dump[10]
+
+		def it_should_follow_the_secondary_variation_and_jump_on_transposition():
+			assert game_dump[2]['p'] == 0
+			assert game_dump[2]['x'] == 4
+
+			assert game_dump[4]['p'] == 2
+			assert game_dump[4]['x'] == 6
+
+			assert game_dump[6]['p'] == 4
+			assert game_dump[6]['x'] == 8
+
+			# 2... e5 (index 8) is a leaf whose FEN matches 2... Nc6 (index 7).
+			assert game_dump[8]['p'] == 6
+			assert game_dump[8]['x'] == 7
