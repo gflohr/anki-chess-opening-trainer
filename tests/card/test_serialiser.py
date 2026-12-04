@@ -50,7 +50,6 @@ def describe_game_serialising():
 
 		def it_should_have_white_variation_1():
 			node = game_dump[3]
-			print(node)
 			assert 'm' in node
 			assert node['m'] == 'c2c4'
 			assert 'v' not in node
@@ -59,7 +58,6 @@ def describe_game_serialising():
 
 		def it_should_have_white_variation_2():
 			node = game_dump[4]
-			print(node)
 			assert 'm' in node
 			assert node['m'] == 'c1f4'
 			assert 'v' not in node
@@ -80,3 +78,42 @@ def describe_game_serialising():
 			root = game_dump[0]
 			assert 'f' in root
 			assert root['f'] == fen
+
+	def describe_navigation():
+		game = Game()
+
+		node = game.add_variation(chess.Move.from_uci('e2e4'))
+		node = node.add_variation(chess.Move.from_uci('e7e5'))
+		node = node.add_variation(chess.Move.from_uci('g1f3'))
+		node = node.add_variation(chess.Move.from_uci('b8c6'))
+		node.add_variation(chess.Move.from_uci('f1c4'))
+		node.add_variation(chess.Move.from_uci('f1b5'))
+
+		# Add a variation.
+		node = game.add_variation(chess.Move.from_uci('g1f3'))
+		node = node.add_variation(chess.Move.from_uci('b8c6'))
+		node = node.add_variation(chess.Move.from_uci('e2e4'))
+		node = node.add_variation(chess.Move.from_uci('e7e5'))
+
+		serialiser = CardSerialiser()
+		game_dump = serialiser.serialise(game)
+
+		def it_should_have_11_nodes():
+			assert len(game_dump) == 11
+
+		def it_should_have_no_previous_node_for_the_root():
+			root = game_dump[0]
+			assert 'p' not in root
+			assert 'x' in root
+			assert root['x'] == 1
+
+		def it_should_follow_the_main_line():
+			assert 'p' in game_dump[1]
+			assert game_dump[1]['p'] == 0
+			assert 'x' in game_dump[1]
+			assert game_dump[1]['x'] == 3
+
+			assert 'p' in game_dump[3]
+			assert game_dump[3]['p'] == 1
+			assert 'x' in game_dump[3]
+			assert game_dump[3]['x'] == 5
