@@ -7,7 +7,7 @@ from chess.pgn import Game, GameNode
 from utils import normalise_fen
 
 
-class GameNodeDump(TypedDict):
+class Card(TypedDict):
 	# The initial position as a normalised FEN. Only for the root node with
 	# a custom start position.
 	f: NotRequired[str]
@@ -28,13 +28,13 @@ class GameNodeDump(TypedDict):
 
 
 class CardSerialiser:
-	def serialise(self, game: Game) -> list[GameNodeDump]:
+	def serialise(self, game: Game) -> list[Card]:
 		nodes = self._find_all_nodes(game)
 		node_to_index: dict[GameNode, int] = {
 			node: idx for idx, node in enumerate(nodes)
 		}
 
-		dumps: list[GameNodeDump] = []
+		dumps: list[Card] = []
 		transposition_fens: dict[str, GameNode] = {}
 
 		# Pass 1. Find transpositions.
@@ -47,7 +47,7 @@ class CardSerialiser:
 
 		# Pass 2: Set the missing properties.
 		for i, node in enumerate(nodes):
-			dump: GameNodeDump = {}
+			dump: Card = {}
 			dumps.append(dump)
 
 			if i == 0:

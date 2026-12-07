@@ -2,7 +2,7 @@ import chess
 import pytest
 from chess.pgn import Game
 
-from src.card.serialiser import CardSerialiser, GameNodeDump
+from src.card.serialiser import CardSerialiser
 
 
 def describe_game_serialising():
