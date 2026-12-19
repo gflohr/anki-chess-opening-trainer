@@ -1,12 +1,13 @@
 from typing import Any, Optional
 
+import chess
 from anki.collection import Collection
 from anki.decks import DeckId
 from aqt.addcards import NotetypeId
-import chess
 
 from pgn_import.collector import Collector
 from pgn_import.visitor import Visitor
+
 
 class Importer:
 	"""Import multiple PGN files into a deck."""
@@ -38,7 +39,7 @@ class Importer:
 		tag: Optional[str] = None,
 		drop_white_variations: Optional[bool] = False,
 		drop_black_variations: Optional[bool] = False,
-		) -> tuple[int, int, int]:
+	) -> tuple[int, int, int]:
 		"""Run the import and return the number of inserted, updated, and deleted cards."""
 
 		collector = Collector(colour)
@@ -55,8 +56,9 @@ class Importer:
 			else:
 				tags = [t for t in tag.strip().split() if t]
 
+		print(tags)  # FIXME! Use the variable instead!
+
 	def _read_study(self, filename: str, visitor: Visitor):
 		with open(filename, 'r', encoding='utf-8') as f:
 			while chess.pgn.read_game(f, Visitor=lambda: visitor) is not None:
 				pass
-

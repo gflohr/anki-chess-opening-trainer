@@ -25,6 +25,7 @@ def find_media_files(media_path: str, note_ids: list[str]):
 def normalise_fen(fen: str) -> str:
 	return ' '.join(fen.split()[:4])
 
+
 def make_question(game: Game) -> Game:
 	# First find the last move of the main variation. This must be an answer
 	# move.
@@ -46,5 +47,3 @@ def make_question(game: Game) -> Game:
 	node.parent.nags.clear()
 
 	return game
-
-

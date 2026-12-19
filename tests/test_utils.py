@@ -3,6 +3,7 @@ from chess.pgn import Game
 
 from utils import make_question
 
+
 def describe_utility_functions():
 	def describe_make_question():
 		def it_should_strip_off_all_answer_and_comments_and_nags():
@@ -28,4 +29,3 @@ def describe_utility_functions():
 			pgn_string = question.accept(exporter)
 
 			assert pgn_string == '1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 *'
-

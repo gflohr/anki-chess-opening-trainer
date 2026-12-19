@@ -1,30 +1,56 @@
+import re
 from collections import deque
 from typing import NotRequired, TypedDict
 
 import chess
 from chess.pgn import Game, GameNode
+from chess.svg import Arrow
 
 from utils import normalise_fen
+
+ARROWS_REGEX = re.compile(
+	r"""
+	(?P<prefix>[ \t\n\v\f\r]*?)
+	\[%(?P<type>c[as]l)\s(?P<arrows>
+		[RGYB]?[a-h][1-8](?:[a-h][1-8])?
+		(?:[ \t\n\v\f\r]*,[ \t\n\v\f\r]*[RGYB]?[a-h][1-8](?:[a-h][1-8])?)*
+	)\]
+	(?P<postfix>[ \t\n\v\f\r]*?)
+	""",
+	re.VERBOSE,
+)
+
+WS_REGEX = re.compile('[ \t\n\v\\f]')
 
 
 class Card(TypedDict):
 	# The initial position as a normalised FEN. Only for the root node with
 	# a custom start position.
 	f: NotRequired[str]
+
 	# The move leading here (UCI). Only for non-root nodes
 	m: NotRequired[str]
+
 	# Indices of child variations from this position.
 	v: NotRequired[list[int]]
-	# Optional starting comment. Not for the root node.
-	s: NotRequired[str]
+
+	# Optional starting comment, only for the root node.
+	s: NotRequired[list[str]]
+
 	# Optional comment.
-	c: NotRequired[str]
+	c: NotRequired[list[str]]
+
 	# NAGs.
 	n: NotRequired[list[int]]
+
 	# Previous navigation node if any:
 	p: NotRequired[int]
+
 	# Next navigation node if any:
 	x: NotRequired[int]
+
+	# Arrows (and circles), if any:
+	A: NotRequired[str]
 
 
 class CardSerialiser:
@@ -50,6 +76,8 @@ class CardSerialiser:
 			dump: Card = {}
 			dumps.append(dump)
 
+			arrows: set[str] = set()
+
 			if i == 0:
 				fen = game.board().fen()
 				if normalise_fen(fen) != normalise_fen(chess.STARTING_FEN):
@@ -58,13 +86,28 @@ class CardSerialiser:
 				dump['m'] = node.move.uci()
 
 			if len(node.starting_comment):
-				dump['s'] = node.starting_comment
+				comment = self._process_arrows(node.starting_comment, arrows)
+				if not re.match('^[ \t\n\v\\f]*$', comment):
+					dump.setdefault('s', []).insert(0, comment)
+
+				if arrows:
+					dump.setdefault('A', []).extend(arrows)
+					if i == 0:
+						dumps[i - 1].s.append(comment)
+					else:
+						dump['c'].insert(0, comment)
+
 			if len(node.comment):
-				dump['c'] = node.comment
+				comment = self._process_arrows(node.comment, arrows)
+				if not re.match('^[ \t\n\v\\f]*$', comment):
+					dump.setdefault('c', []).insert(0, comment)
+				if arrows:
+					dump.setdefault('A', []).extend(arrows)
+
 			if len(node.nags):
 				dump['n'] = list(node.nags)
 
-			if (node.parent):
+			if node.parent:
 				dump['p'] = node_to_index[node.parent]
 
 			if len(node.variations):
@@ -91,8 +134,10 @@ class CardSerialiser:
 					if next_sibling_idx is not None:
 						dump['x'] = next_sibling_idx
 
-		return dumps
+			if len(arrows):
+				dump['A'] = list(arrows)
 
+		return dumps
 
 	def _find_all_nodes(self, game: Game) -> list[GameNode]:
 		queue: deque[GameNode] = deque([game])
@@ -106,3 +151,36 @@ class CardSerialiser:
 				queue.extend(node.variations)
 
 		return nodes
+
+	def _process_arrows(self, comment: str, arrows: set[str]) -> str:
+		def purge_arrows(match):
+			arrow_type = match.group('type')
+			specs = match.group('arrows')
+			specs = re.sub(WS_REGEX, '', specs)
+
+			if 'cal' == arrow_type:
+				for spec in specs.split(','):
+					try:
+						code = re.sub(WS_REGEX, '', spec)
+						arrow = Arrow.from_pgn(code)
+						encoded = arrow.pgn()
+						if encoded not in arrows:
+							arrows.add(encoded)
+					except ValueError:
+						# Ignore!
+						pass
+			else:
+				for spec in specs.split(','):
+					try:
+						# %csl takes just a square.  Ignore the rest of the string
+						# if two squares had been given.
+						code = re.sub(WS_REGEX, '', spec)[:3]
+						arrow = Arrow.from_pgn(code)
+						encoded = arrow.pgn()
+						if encoded not in arrows:
+							arrows.add(encoded)
+					except ValueError:
+						# Ignore!
+						pass
+
+		return re.sub(ARROWS_REGEX, purge_arrows, comment)

@@ -1,4 +1,8 @@
-// FIXME! Get rid of this file. This belongs into Card.
+export const FULL_STARTING_POSITION =
+	'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+export const NORM_STARTING_POSITION =
+	'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq -';
+
 export type MarkerColour = 'red' | 'green' | 'blue' | 'yellow';
 
 export type Square =
@@ -87,42 +91,31 @@ export interface MoveAnnotation {
 	markers: Marker[];
 }
 
-export interface Move {
-	/** 1-based index. Index 0 is the initial position. */
-	id: number;
-	san: string;
-	annotations?: MoveAnnotation;
-	status?: 'correct' | 'wrong' | 'missing' | 'neutral';
-}
+export interface GameNode {
+	/**
+	 * Initial FEN for the root move. Otherwise, the starting position
+	 * is unknown, and we can only display SVG images.
+	 */
+	fen?: string;
 
-/**
- * A move inside a game graph that has successors.
- */
-export interface GraphMove extends Move {
-	/** The index of the node reached from here. */
+	/** SVG image, if present. Optional. */
+	image?: string;
+
+	/** Move in SAN leading to here, if not root. */
+	move?: string;
+
+	/** Indexes of child nodes. */
+	variations?: number[];
+
+	/** Array of NAGs.  */
+	nag: string[];
+
+	/** Index of previous node. */
+	prev?: number;
+
+	/** Index of next node. */
 	next?: number;
-}
 
-/**
- * A node (or leaf) in a game graph.
- */
-export type GameNode = GraphMove[];
-
-export type GameGraph = GameNode[];
-export interface Game {
-	/**
-	 * The initial FEN if known.
-	 */
-	initial?: string;
-
-	gameAnnotations: MoveAnnotation;
-	questionMoves: GameGraph;
-	answerMoves: Move[];
-	history: Move[];
-
-	/**
-	 * A PGN representation of the game graph. This is only used for creating
-	 * links to Lichess.
-	 */
-	pgn?: string;
+	/** Move annotations. */
+	annotation: MoveAnnotation;
 }

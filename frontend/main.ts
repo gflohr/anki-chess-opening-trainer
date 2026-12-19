@@ -13,7 +13,7 @@ declare global {
 const targetElement = document.getElementById('app')!;
 
 try {
-	const card = translateRawCard(window.card);
+	const card = translateRawCard(window.card, false);
 	//card.isQuestion = true;
 
 	mount(App, {
