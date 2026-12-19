@@ -52,22 +52,49 @@ describe('Game to PGN', () => {
 		await expect(pgn).toMatchFileSnapshot('__snapshots__/linear.snap');
 	});
 
-	it.skip('should honour the initial position', async () => {
-		const game: Game = {
-			// After 1. e4 e5.
-			initial:
-				'rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2',
-			gameAnnotations: {
-				comments: [],
-				markers: [],
+	it('should honour the initial position', async () => {
+		const game: Game = [
+			// Root node.
+			{
+				// After 1. e4 e5.
+				fen: 'rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2',
+				nag: [],
+				annotation: {
+					comments: [],
+					markers: [],
+				},
+				variations: [1],
 			},
-			questionMoves: [
-				[{ san: 'Nf3', id: 1, next: 1 }],
-				[{ san: 'Nc6', id: 2 }],
-			],
-			answerMoves: [{ san: 'Bc4', id: 3 }],
-			history: [],
-		};
+			// Node 1.
+			{
+				nag: [],
+				annotation: {
+					comments: [],
+					markers: [],
+				},
+				move: 'Nf3',
+				variations: [2],
+			},
+			// Node 2.
+			{
+				nag: [],
+				annotation: {
+					comments: [],
+					markers: [],
+				},
+				move: 'Nc6',
+				variations: [3],
+			},
+			// Node 3.
+			{
+				nag: [],
+				annotation: {
+					comments: [],
+					markers: [],
+				},
+				move: 'Bc4',
+			},
+		];
 
 		const pgn = gameToPgn(game);
 
