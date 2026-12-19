@@ -103,107 +103,158 @@ describe('Game to PGN', () => {
 		);
 	});
 
-	it.skip('should render a game with simple transpositions', async () => {
-		const game: Game = {
-			gameAnnotations: { comments: [], markers: [] },
-			// This game graph represents these opening transpositions:
-			//
-			// 1. d4 d5 2. Nf3 Nf6 -\
-			//                       -> 3. c4 e6
-			// 1. Nf3 d5 2. d4 Nf6 -/
-			questionMoves: [
-				// Node 0
-				[
-					{
-						id: 1,
-						san: 'd4',
-						next: 1,
-					},
-					{
-						id: 7,
-						san: 'Nf3',
-						next: 6,
-					},
-				],
-				// Node 1
-				[
-					{
-						id: 2,
-						san: 'd5',
-						next: 2,
-					},
-				],
-				// Node 2
-				[
-					{
-						id: 3,
-						san: 'Nf3',
-						next: 3,
-					},
-				],
-				// Node 3
-				[
-					{
-						id: 4,
-						san: 'Nf6',
-						next: 4,
-					},
-				],
-				// Node 4
-				[
-					{
-						id: 5,
-						san: 'c4',
-						next: 5,
-					},
-				],
-				// Node 5
-				[
-					{
-						id: 6,
-						san: 'e6',
-					},
-				],
-				// Node 6
-				[
-					{
-						id: 8,
-						san: 'd5',
-						next: 7,
-					},
-				],
-				// Node 7
-				[
-					{
-						id: 9,
-						san: 'd4',
-						next: 8,
-					},
-				],
-				// Node 8
-				[
-					{
-						id: 10,
-						san: 'Nf6',
-						next: 4,
-					},
-				],
-			],
-			answerMoves: [
-				{
-					id: 11,
-					san: 'Nc3',
+	it('should render a game with simple transpositions', async () => {
+		const game: Game = [
+			// Root node.
+			{
+				fen: FULL_STARTING_POSITION,
+				nag: [],
+				annotation: {
+					comments: [],
+					markers: [],
 				},
-				{
-					id: 12,
-					san: 'g3',
+				variations: [1, 8],
+			},
+			// Node 1.
+			{
+				nag: [],
+				annotation: {
+					comments: [],
+					markers: [],
 				},
-			],
-			history: [],
-		};
+				move: 'd4',
+				variations: [2],
+			},
+			// Node 2.
+			{
+				nag: [],
+				annotation: {
+					comments: [],
+					markers: [],
+				},
+				move: 'd5',
+				variations: [3],
+			},
+			// Node 3.
+			{
+				nag: [],
+				annotation: {
+					comments: [],
+					markers: [],
+				},
+				move: 'Nf3',
+				variations: [4],
+			},
+			// Node 4.
+			{
+				nag: [],
+				annotation: {
+					comments: [],
+					markers: [],
+				},
+				move: 'Nf6',
+				variations: [5],
+			},
+			// Node 5.
+			{
+				nag: [],
+				annotation: {
+					comments: [],
+					markers: [],
+				},
+				move: 'c4',
+				variations: [6],
+			},
+			// Node 6.
+			{
+				nag: [],
+				annotation: {
+					comments: [],
+					markers: [],
+				},
+				move: 'e6',
+				variations: [7, 14],
+			},
+			// Node 7.
+			{
+				nag: [],
+				annotation: {
+					comments: [],
+					markers: [],
+				},
+				move: 'Nc3',
+			},
+			// Node 8.
+			{
+				nag: [],
+				annotation: {
+					comments: [],
+					markers: [],
+				},
+				move: 'Nf3',
+				variations: [9],
+			},
+			// Node 9.
+			{
+				nag: [],
+				annotation: {
+					comments: [],
+					markers: [],
+				},
+				move: 'd5',
+				variations: [10],
+			},
+			// Node 10.
+			{
+				nag: [],
+				annotation: {
+					comments: [],
+					markers: [],
+				},
+				move: 'd4',
+				variations: [11],
+			},
+			// Node 11.
+			{
+				nag: [],
+				annotation: {
+					comments: [],
+					markers: [],
+				},
+				move: 'Nf6',
+				variations: [12],
+			},
+			// Node 12.
+			{
+				nag: [],
+				annotation: {
+					comments: [],
+					markers: [],
+				},
+				move: 'c4',
+				variations: [13],
+			},
+			// Node 13.
+			{
+				nag: [],
+				annotation: {
+					comments: [],
+					markers: [],
+				},
+				move: 'e6',
+			},
+			// Node 14.
+			{
+				nag: [],
+				annotation: {
+					comments: [],
+					markers: [],
+				},
+				move: 'g3',
+			},
+		];
 
 		const pgn = gameToPgn(game);
-		//console.log(pgn);
 
 		await expect(pgn).toMatchFileSnapshot(
 			'__snapshots__/simple-transpositions.snap',

@@ -13,6 +13,11 @@ function serialiseNode(
 	isContinuation = false,
 ): string {
 	let output = '';
+	const node = game[nodeIndex];
+	if (!node.variations) {
+		return output;
+	}
+
 	const isWhite = chess.turn() === 'w';
 
 	if (isWhite) {
@@ -21,22 +26,50 @@ function serialiseNode(
 		output += `${chess.moveNumber()}... `;
 	}
 
-	const node = game[nodeIndex];
-	const variations = node.variations;
-	if (variations) {
-		const [primary, ..._altVariations] = variations;
+	const [primary, ...altVariations] = node.variations;
 
-		const move = game[primary].move;
-		if (!move) {
-			throw new Error('No move for variation!');
+	const move = game[primary].move;
+	if (!move) {
+		throw new Error('No move for variation!');
+	}
+
+	output += move + ' ';
+
+	// Serialise variations.
+	for (const v of altVariations) {
+		const altChess = new Chess(chess.fen());
+		const altMoveNumber = altChess.moveNumber();
+		const altIsWhite = altChess.turn() === 'w';
+
+		const altPrefix = altIsWhite
+			? `${altMoveNumber}. `
+			: `${altMoveNumber}... `;
+
+		const nextNode = game[v];
+		if (!nextNode) {
+			throw new Error(
+				`No next node after '${chess.fen()}', variation #${v}`,
+			);
+		}
+		if (!nextNode.move) {
+			throw new Error(
+				`No next move after '${chess.fen()}', variation #${v}`,
+			);
+		}
+		let altSubStr = `${altPrefix}${nextNode.move}`;
+
+		if (nextNode.variations) {
+			doMove(altChess, nextNode.move);
+			const subNext = serialiseNode(game, v, altChess, true);
+			if (subNext) altSubStr += ` ${subNext}`;
 		}
 
-		doMove(chess, move);
-
-		output += move + ' ';
-
-		output += serialiseNode(game, primary, chess, !_altVariations.length);
+		output += `(${altSubStr.replace(/ $/, '')}) `;
 	}
+
+	doMove(chess, move);
+
+	output += serialiseNode(game, primary, chess, !altVariations.length);
 
 	return output;
 }
