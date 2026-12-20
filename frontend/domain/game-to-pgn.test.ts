@@ -261,68 +261,608 @@ describe('Game to PGN', () => {
 		);
 	});
 
-	it.skip('should render a game with London System transpositions', async () => {
+	it('should render a game with London System transpositions', async () => {
 		// Base line: 1. d4 d5 2. Bf4 Nf6 3. Nf3 e6 4. e3 Bd6
 		// Encode all transpositions between 1. d4 and 4. e3.
-		const game: Game = {
-			gameAnnotations: { comments: [], markers: [] },
-			questionMoves: [
-				[{ san: 'd4', id: 1, next: 1 }],
-				[
-					{ san: 'd5', id: 2, next: 2 },
-					{ san: 'Nf6', id: 3, next: 9 },
-					{ san: 'e6', id: 4, next: 13 },
-				],
-				[
-					{ san: 'Bf4', id: 5, next: 3 },
-					{ san: 'Nf3', id: 6, next: 15 },
-				],
-				[
-					{ san: 'Nf6', id: 7, next: 4 },
-					{ san: 'e6', id: 8, next: 7 },
-				],
-				[{ san: 'Nf3', id: 9, next: 5 }],
-				[{ san: 'e6', id: 10, next: 6 }],
-				[{ san: 'e3', id: 11 }],
-				[{ san: 'Nf3', id: 12, next: 8 }],
-				[{ san: 'Nf6', id: 13, next: 6 }],
-				[
-					{ san: 'Bf4', id: 14, next: 10 },
-					{ san: 'Nf3', id: 15, next: 18 },
-				],
-				[
-					{ san: 'd5', id: 16, next: 4 },
-					{ san: 'e6', id: 17, next: 11 },
-				],
-				[{ san: 'Nf3', id: 18, next: 12 }],
-				[{ san: 'd5', id: 19, next: 6 }],
-				[
-					{ san: 'Bf4', id: 20, next: 14 },
-					{ san: 'Nf3', id: 21, next: 20 },
-				],
-				[
-					{ san: 'd5', id: 22, next: 7 },
-					{ san: 'Nf6', id: 23, next: 11 },
-				],
-				[
-					{ san: 'Nf6', id: 24, next: 16 },
-					{ san: 'e6', id: 25, next: 17 },
-				],
-				[{ san: 'Bf4', id: 26, next: 5 }],
-				[{ san: 'Bf4', id: 27, next: 8 }],
-				[
-					{ san: 'd5', id: 28, next: 16 },
-					{ san: 'e6', id: 29, next: 19 },
-				],
-				[{ san: 'Bf4', id: 30, next: 12 }],
-				[
-					{ san: 'd5', id: 31, next: 17 },
-					{ san: 'Nf6', id: 32, next: 19 },
-				],
-			],
-			answerMoves: [{ san: 'Bd6', id: 33 }],
-			history: [],
-		};
+		const game: Game = [
+			// Root node.
+			{
+				fen: FULL_STARTING_POSITION,
+				nag: [],
+				annotation: {
+					comments: [],
+					markers: [],
+				},
+				variations: [1],
+			},
+			// Node 1.
+			{
+				nag: [],
+				annotation: {
+					comments: [],
+					markers: [],
+				},
+				move: 'd4',
+				variations: [2, 9, 15],
+			},
+			// Node 2.
+			{
+				nag: [],
+				annotation: {
+					comments: [],
+					markers: [],
+				},
+				move: 'd5',
+				variations: [3, 48],
+			},
+			// Node 3.
+			{
+				nag: [],
+				annotation: {
+					comments: [],
+					markers: [],
+				},
+				move: 'Bf4',
+				variations: [4, 57],
+			},
+			// Node 4.
+			{
+				nag: [],
+				annotation: {
+					comments: [],
+					markers: [],
+				},
+				move: 'Nf6',
+				variations: [5],
+			},
+			// Node 5.
+			{
+				nag: [],
+				annotation: {
+					comments: [],
+					markers: [],
+				},
+				move: 'Nf3',
+				variations: [6],
+			},
+			// Node 6.
+			{
+				nag: [],
+				annotation: {
+					comments: [],
+					markers: [],
+				},
+				move: 'e6',
+				variations: [7],
+			},
+			// Node 7.
+			{
+				nag: [],
+				annotation: {
+					comments: [],
+					markers: [],
+				},
+				move: 'e3',
+				variations: [8],
+			},
+			// Node 8.
+			{
+				nag: [],
+				annotation: {
+					comments: [],
+					markers: [],
+				},
+				move: 'Bd6',
+			},
+			// Node 9.
+			{
+				nag: [],
+				annotation: {
+					comments: [],
+					markers: [],
+				},
+				move: 'Nf6',
+				variations: [10, 17],
+			},
+			// Node 10.
+			{
+				nag: [],
+				annotation: {
+					comments: [],
+					markers: [],
+				},
+				move: 'Bf4',
+				variations: [11, 26],
+			},
+			// Node 11.
+			{
+				nag: [],
+				annotation: {
+					comments: [],
+					markers: [],
+				},
+				move: 'd5',
+				variations: [12],
+			},
+			// Node 12.
+			{
+				nag: [],
+				annotation: {
+					comments: [],
+					markers: [],
+				},
+				move: 'Nf3',
+				variations: [13],
+			},
+			// Node 13.
+			{
+				nag: [],
+				annotation: {
+					comments: [],
+					markers: [],
+				},
+				move: 'e6',
+				variations: [14],
+			},
+			// Node 14.
+			{
+				nag: [],
+				annotation: {
+					comments: [],
+					markers: [],
+				},
+				move: 'e3',
+			},
+			// Node 15.
+			{
+				nag: [],
+				annotation: {
+					comments: [],
+					markers: [],
+				},
+				move: 'e6',
+				variations: [30, 35],
+			},
+			// Node 16.
+			{
+				nag: [],
+				annotation: {
+					comments: [],
+					markers: [],
+				},
+				move: 'e6',
+			},
+			// Node 17.
+			{
+				nag: [],
+				annotation: {
+					comments: [],
+					markers: [],
+				},
+				move: 'Nf3',
+				variations: [18, 22],
+			},
+			// Node 18.
+			{
+				nag: [],
+				annotation: {
+					comments: [],
+					markers: [],
+				},
+				move: 'd5',
+				variations: [19],
+			},
+			// Node 19.
+			{
+				nag: [],
+				annotation: {
+					comments: [],
+					markers: [],
+				},
+				move: 'Bf4',
+				variations: [20],
+			},
+			// Node 20.
+			{
+				nag: [],
+				annotation: {
+					comments: [],
+					markers: [],
+				},
+				move: 'e6',
+				variations: [21],
+			},
+			// Node 21.
+			{
+				nag: [],
+				annotation: {
+					comments: [],
+					markers: [],
+				},
+				move: 'e3',
+			},
+			// Node 22.
+			{
+				nag: [],
+				annotation: {
+					comments: [],
+					markers: [],
+				},
+				move: 'e6',
+				variations: [23],
+			},
+			// Node 23.
+			{
+				nag: [],
+				annotation: {
+					comments: [],
+					markers: [],
+				},
+				move: 'Bf4',
+				variations: [24],
+			},
+			// Node 24.
+			{
+				nag: [],
+				annotation: {
+					comments: [],
+					markers: [],
+				},
+				move: 'd5',
+				variations: [25],
+			},
+			// Node 25.
+			{
+				nag: [],
+				annotation: {
+					comments: [],
+					markers: [],
+				},
+				move: 'e3',
+			},
+			// Node 26.
+			{
+				nag: [],
+				annotation: {
+					comments: [],
+					markers: [],
+				},
+				move: 'e6',
+				variations: [27],
+			},
+			// Node 27.
+			{
+				nag: [],
+				annotation: {
+					comments: [],
+					markers: [],
+				},
+				move: 'Nf3',
+				variations: [28],
+			},
+			// Node 28.
+			{
+				nag: [],
+				annotation: {
+					comments: [],
+					markers: [],
+				},
+				move: 'd5',
+				variations: [29],
+			},
+			// Node 29.
+			{
+				nag: [],
+				annotation: {
+					comments: [],
+					markers: [],
+				},
+				move: 'e3',
+			},
+			// Node 30.
+			{
+				nag: [],
+				annotation: {
+					comments: [],
+					markers: [],
+				},
+				move: 'Bf4',
+				variations: [31, 44],
+			},
+			// Node 31.
+			{
+				nag: [],
+				annotation: {
+					comments: [],
+					markers: [],
+				},
+				move: 'd5',
+				variations: [32],
+			},
+			// Node 32.
+			{
+				nag: [],
+				annotation: {
+					comments: [],
+					markers: [],
+				},
+				move: 'Nf3',
+				variations: [33],
+			},
+			// Node 33.
+			{
+				nag: [],
+				annotation: {
+					comments: [],
+					markers: [],
+				},
+				move: 'Nf6',
+				variations: [34],
+			},
+			// Node 34.
+			{
+				nag: [],
+				annotation: {
+					comments: [],
+					markers: [],
+				},
+				move: 'e3',
+			},
+			// Node 35.
+			{
+				nag: [],
+				annotation: {
+					comments: [],
+					markers: [],
+				},
+				move: 'Nf3',
+				variations: [36, 40],
+			},
+			// Node 36.
+			{
+				nag: [],
+				annotation: {
+					comments: [],
+					markers: [],
+				},
+				move: 'd5',
+				variations: [37],
+			},
+			// Node 37.
+			{
+				nag: [],
+				annotation: {
+					comments: [],
+					markers: [],
+				},
+				move: 'Bf4',
+				variations: [38],
+			},
+			// Node 38.
+			{
+				nag: [],
+				annotation: {
+					comments: [],
+					markers: [],
+				},
+				move: 'Nf6',
+				variations: [39],
+			},
+			// Node 39.
+			{
+				nag: [],
+				annotation: {
+					comments: [],
+					markers: [],
+				},
+				move: 'e3',
+			},
+			// Node 40.
+			{
+				nag: [],
+				annotation: {
+					comments: [],
+					markers: [],
+				},
+				move: 'Nf6',
+				variations: [41],
+			},
+			// Node 41.
+			{
+				nag: [],
+				annotation: {
+					comments: [],
+					markers: [],
+				},
+				move: 'Bf4',
+				variations: [42],
+			},
+			// Node 42.
+			{
+				nag: [],
+				annotation: {
+					comments: [],
+					markers: [],
+				},
+				move: 'd5',
+				variations: [43],
+			},
+			// Node 43.
+			{
+				nag: [],
+				annotation: {
+					comments: [],
+					markers: [],
+				},
+				move: 'e3',
+			},
+			// Node 44.
+			{
+				nag: [],
+				annotation: {
+					comments: [],
+					markers: [],
+				},
+				move: 'Nf6',
+				variations: [45],
+			},
+			// Node 45.
+			{
+				nag: [],
+				annotation: {
+					comments: [],
+					markers: [],
+				},
+				move: 'Nf3',
+				variations: [46],
+			},
+			// Node 46.
+			{
+				nag: [],
+				annotation: {
+					comments: [],
+					markers: [],
+				},
+				move: 'd5',
+				variations: [47],
+			},
+			// Node 47.
+			{
+				nag: [],
+				annotation: {
+					comments: [],
+					markers: [],
+				},
+				move: 'e3',
+			},
+			// Node 48.
+			{
+				nag: [],
+				annotation: {
+					comments: [],
+					markers: [],
+				},
+				move: 'Nf3',
+				variations: [49, 53],
+			},
+			// Node 49.
+			{
+				nag: [],
+				annotation: {
+					comments: [],
+					markers: [],
+				},
+				move: 'Nf6',
+				variations: [50],
+			},
+			// Node 50.
+			{
+				nag: [],
+				annotation: {
+					comments: [],
+					markers: [],
+				},
+				move: 'Bf4',
+				variations: [51],
+			},
+			// Node 51.
+			{
+				nag: [],
+				annotation: {
+					comments: [],
+					markers: [],
+				},
+				move: 'e6',
+				variations: [52],
+			},
+			// Node 52.
+			{
+				nag: [],
+				annotation: {
+					comments: [],
+					markers: [],
+				},
+				move: 'e3',
+			},
+			// Node 53.
+			{
+				nag: [],
+				annotation: {
+					comments: [],
+					markers: [],
+				},
+				move: 'e6',
+				variations: [54],
+			},
+			// Node 54.
+			{
+				nag: [],
+				annotation: {
+					comments: [],
+					markers: [],
+				},
+				move: 'Bf4',
+				variations: [55],
+			},
+			// Node 55.
+			{
+				nag: [],
+				annotation: {
+					comments: [],
+					markers: [],
+				},
+				move: 'Nf6',
+				variations: [56],
+			},
+			// Node 56.
+			{
+				nag: [],
+				annotation: {
+					comments: [],
+					markers: [],
+				},
+				move: 'e3',
+			},
+			// Node 57.
+			{
+				nag: [],
+				annotation: {
+					comments: [],
+					markers: [],
+				},
+				move: 'e6',
+				variations: [58],
+			},
+			// Node 58.
+			{
+				nag: [],
+				annotation: {
+					comments: [],
+					markers: [],
+				},
+				move: 'Nf3',
+				variations: [59],
+			},
+			// Node 59.
+			{
+				nag: [],
+				annotation: {
+					comments: [],
+					markers: [],
+				},
+				move: 'Nf6',
+				variations: [60],
+			},
+			// Node 60.
+			{
+				nag: [],
+				annotation: {
+					comments: [],
+					markers: [],
+				},
+				move: 'e3',
+			},
+		];
 
 		const pgn = gameToPgn(game);
 
