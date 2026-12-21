@@ -958,4 +958,163 @@ describe('Game to PGN', () => {
 			expect(pgn.endsWith('1. Rxb8 1/2-1/2')).toBe(true);
 		});
 	});
+
+	describe('Errors', () => {
+		it('should throw an exception for a missing variation', () => {
+			const game: Game = [
+				// Root node.
+				{
+					fen: FULL_STARTING_POSITION,
+					nag: [],
+					annotation: {
+						comments: [],
+						markers: [],
+					},
+					variations: [1],
+				},
+			];
+
+			expect(() => gameToPgn(game)).toThrow('Game has no variation #1!');
+		});
+
+		it('should throw an error for missing moves', () => {
+			const game: Game = [
+				// Root node.
+				{
+					fen: FULL_STARTING_POSITION,
+					nag: [],
+					annotation: {
+						comments: [],
+						markers: [],
+					},
+					variations: [1],
+				},
+				{
+					nag: [],
+					annotation: {
+						comments: [],
+						markers: [],
+					},
+				},
+			];
+
+			expect(() => gameToPgn(game)).toThrow('No move in variation #1!');
+		});
+
+		it('should throw an error for non-existing variations', () => {
+			const game: Game = [
+				// Root node.
+				{
+					fen: FULL_STARTING_POSITION,
+					nag: [],
+					annotation: {
+						comments: [],
+						markers: [],
+					},
+					variations: [1, 2],
+				},
+				{
+					move: 'e4',
+					nag: [],
+					annotation: {
+						comments: [],
+						markers: [],
+					},
+				},
+			];
+
+			expect(() => gameToPgn(game)).toThrow(
+				`No next node after '${FULL_STARTING_POSITION}', variation #2!`,
+			);
+		});
+
+		it('should throw an error for non-existing variation moves', () => {
+			const game: Game = [
+				// Root node.
+				{
+					fen: FULL_STARTING_POSITION,
+					nag: [],
+					annotation: {
+						comments: [],
+						markers: [],
+					},
+					variations: [1, 2],
+				},
+				{
+					move: 'e4',
+					nag: [],
+					annotation: {
+						comments: [],
+						markers: [],
+					},
+				},
+				{
+					nag: [],
+					annotation: {
+						comments: [],
+						markers: [],
+					},
+				},
+			];
+
+			expect(() => gameToPgn(game)).toThrow(
+				`No next move after '${FULL_STARTING_POSITION}', variation #2!`,
+			);
+		});
+
+		it('should throw an error for illegal moves', () => {
+			const game: Game = [
+				// Root node.
+				{
+					fen: FULL_STARTING_POSITION,
+					nag: [],
+					annotation: {
+						comments: [],
+						markers: [],
+					},
+					variations: [1],
+				},
+				{
+					move: 'Ne2',
+					nag: [],
+					annotation: {
+						comments: [],
+						markers: [],
+					},
+				},
+			];
+
+			expect(() => gameToPgn(game)).toThrow(/^At position .*:.*Ne2/);
+		});
+
+		it('should throw an error for empty games', () => {
+			expect(() => gameToPgn([])).toThrow('Cannot serialise empty game!');
+		});
+
+		it('should throw an error for missing start position', () => {
+			const game: Game = [
+				// Root node.
+				{
+					nag: [],
+					annotation: {
+						comments: [],
+						markers: [],
+					},
+					variations: [1],
+				},
+				{
+					move: 'Ne2',
+					nag: [],
+					annotation: {
+						comments: [],
+						markers: [],
+					},
+				},
+			];
+
+			expect(() => gameToPgn(game)).toThrow(
+				'Cannot serialise game without starting position!',
+			);
+		});
+	});
 });

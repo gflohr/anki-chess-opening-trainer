@@ -29,11 +29,11 @@ function serialiseNode(
 	const [primary, ...altVariations] = node.variations;
 
 	if (!game[primary]) {
-		throw new Error(`Game has no variation #${primary}`);
+		throw new Error(`Game has no variation #${primary}!`);
 	}
 	const move = game[primary].move;
 	if (!move) {
-		throw new Error('No move for variation!');
+		throw new Error(`No move in variation #${primary}!`);
 	}
 
 	output += move + ' ';
@@ -51,12 +51,12 @@ function serialiseNode(
 		const nextNode = game[v];
 		if (!nextNode) {
 			throw new Error(
-				`No next node after '${chess.fen()}', variation #${v}`,
+				`No next node after '${chess.fen()}', variation #${v}!`,
 			);
 		}
 		if (!nextNode.move) {
 			throw new Error(
-				`No next move after '${chess.fen()}', variation #${v}`,
+				`No next move after '${chess.fen()}', variation #${v}!`,
 			);
 		}
 		let altSubStr = `${altPrefix}${nextNode.move}`;
@@ -81,21 +81,19 @@ function doMove(chess: Chess, move: string) {
 	try {
 		chess.move(move);
 	} catch (e) {
-		throw new Error(
-			`Applying move id '${move}' failed from position '${chess.fen()}': ${e}`,
-		);
+		throw new Error(`At position '${chess.fen()}': ${e}`);
 	}
 }
 
 export function gameToPgn(game: Game): string {
 	if (!game.length) {
-		throw new Error('Cannot serialise empty game.');
+		throw new Error('Cannot serialise empty game!');
 	}
 	const headers: string[] = [];
 
 	const initialFen = game[0].fen;
 	if (typeof initialFen === 'undefined') {
-		throw new Error('Cannot serialise game with starting position');
+		throw new Error('Cannot serialise game without starting position!');
 	}
 
 	const chess = new Chess(initialFen);
