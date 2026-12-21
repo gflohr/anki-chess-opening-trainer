@@ -112,7 +112,7 @@ export function gameToPgn(game: Game): string {
 
 	if (chess.isGameOver()) {
 		if (chess.isCheckmate()) {
-			if (chess.turn() === 'w') {
+			if (chess.turn() === 'b') {
 				pgnBody += '1-0';
 			} else {
 				pgnBody += '0-1';

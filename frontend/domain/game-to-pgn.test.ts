@@ -874,6 +874,34 @@ describe('Game to PGN', () => {
 	});
 
 	describe('Result annotations', () => {
+		it('should display a white mate', async () => {
+			const game: Game = [
+				// Root node.
+				{
+					fen: '5rk1/5p2/5Bp1/8/8/8/P7/K6R w - - 0 1',
+					nag: [],
+					annotation: {
+						comments: [],
+						markers: [],
+					},
+					variations: [1],
+				},
+				// Node 1.
+				{
+					nag: [],
+					annotation: {
+						comments: [],
+						markers: [],
+					},
+					move: 'Rh8#',
+				},
+			];
+
+			const pgn = gameToPgn(game);
+
+			expect(pgn.endsWith('1. Rh8# 1-0')).toBe(true);
+		});
+
 		it('should display a black mate', async () => {
 			const game: Game = [
 				// Root node.
@@ -893,14 +921,41 @@ describe('Game to PGN', () => {
 						comments: [],
 						markers: [],
 					},
-					move: 'Nf2',
+					move: 'Nf2#',
 				},
 			];
 
 			const pgn = gameToPgn(game);
-			console.log(pgn);
 
-			expect(pgn.endsWith('1... Nf2 1-0')).toBe(true);
+			expect(pgn.endsWith('1... Nf2# 0-1')).toBe(true);
+		});
+
+		it('should display a draw', async () => {
+			const game: Game = [
+				// Root node.
+				{
+					fen: '1r6/8/8/8/pR1R4/k7/8/1K6 w - - 0 1',
+					nag: [],
+					annotation: {
+						comments: [],
+						markers: [],
+					},
+					variations: [1],
+				},
+				// Node 1.
+				{
+					nag: [],
+					annotation: {
+						comments: [],
+						markers: [],
+					},
+					move: 'Rxb8',
+				},
+			];
+
+			const pgn = gameToPgn(game);
+
+			expect(pgn.endsWith('1. Rxb8 1/2-1/2')).toBe(true);
 		});
 	});
 });
