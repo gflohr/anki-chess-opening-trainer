@@ -23,7 +23,10 @@ const rawCardSchema = v.array(
 		/** List of indexes of child nodes. */
 		v: v.optional(v.array(v.pipe(v.number(), v.integer(), v.minValue(1)))),
 
-		/** Optional starting comment. */
+		/**
+		 * Optional starting comment. FIXME! We only support starting comments
+		 * before the first move, and these are then game comments.
+		 */
 		s: v.optional(v.array(v.pipe(v.string()))),
 
 		/** Optional comment. */
@@ -41,7 +44,13 @@ const rawCardSchema = v.array(
 		/** Array of arrows and circles. */
 		A: v.optional(
 			v.array(
-				v.pipe(v.string(), v.regex(/^[RGBY][a-h][1-8]([a-h][1-8])?$/)),
+				v.pipe(
+					v.string(),
+					v.regex(
+						/^[RGBY][a-h][1-8]([a-h][1-8])?$/,
+						'Invalid marker format',
+					),
+				),
 			),
 		),
 	}),
@@ -50,7 +59,9 @@ const rawCardSchema = v.array(
 export type RawCard = v.InferOutput<typeof rawCardSchema>;
 
 export type Game = GameNode[];
+
 export interface Card {
+	startingComment: string[];
 	game: Game;
 	pgn?: string;
 	isQuestion: boolean;

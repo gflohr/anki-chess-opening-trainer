@@ -14,7 +14,7 @@ function serialiseNode(
 ): string {
 	let output = '';
 	const node = game[nodeIndex];
-	if (!node.variations) {
+	if (!node.variations || !node.variations.length) {
 		return output;
 	}
 
@@ -28,6 +28,9 @@ function serialiseNode(
 
 	const [primary, ...altVariations] = node.variations;
 
+	if (!game[primary]) {
+		throw new Error(`Game has no variation #${primary}`);
+	}
 	const move = game[primary].move;
 	if (!move) {
 		throw new Error('No move for variation!');

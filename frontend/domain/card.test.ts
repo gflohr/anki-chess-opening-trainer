@@ -1,233 +1,125 @@
 import { describe, expect, it } from 'vitest';
 import { type RawCard, translateRawCard } from './card.js';
+import { FULL_STARTING_POSITION } from './types.js';
 
-const STARTING_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq -';
-
-describe.skip('translateRawCard', () => {
+describe('translateRawCard', () => {
 	it('successfully parses a valid complete configuration', () => {
-		/*
+		const img1 =
+			'chess-opening-trainer-1794055131320-4fd07c327d64fc91305992f0a7f43cdc85844cba';
+		const img2 =
+			'chess-opening-trainer-1794055131320-b2e30adf8b29c8e7089f0fb088774752b5913743';
+
 		const input: RawCard = [
 			{
-				i: ['a.svg', 'b.svg'],
-				s: {
-					m: [[{ s: 'e4', i: 1, c: ['King pawn opening'] }]],
-					a: [{ s: 'e5', i: 2, m: ['Ge4', 'Rg1f3'] }],
-				},
-				m: ['Bd4'],
-				c: ['Opening overview'],
-			},
-		];
-		*/
-		const input: RawCard = [
-			{
-				f: STARTING_FEN,
+				f: FULL_STARTING_POSITION,
 				v: [1],
 				s: ['Opening overview'],
 				c: ['King pawn opening'],
 			},
 			{
-				i: 'chess-opening-trainer-1794055131320-4fd07c327d64fc91305992f0a7f43cdc85844cba',
+				i: img1,
 				m: 'e4',
 				v: [2],
 			},
 			{
-				i: 'chess-opening-trainer-1794055131320-b2e30adf8b29c8e7089f0fb088774752b5913743',
+				i: img2,
 				m: 'e5',
 				A: ['Ge4', 'Rg1f3'],
-			},
-			{
-				m: 'Bd4',
 			},
 		];
 
 		const card = translateRawCard(input, false);
 		expect(card.startingComment).toStrictEqual(['Opening overview']);
-		expect(card.pgn).not.toBeDefined();
+		expect(card.pgn).toBeDefined();
+		expect(card.pgn).toBe('1. e4 e5 *');
 		expect(card.isQuestion).toBe(false);
 
 		const game = card.game;
 		expect(game).toBeDefined();
-		expect(game.length).toBe(4);
+		expect(game.length).toBe(3);
 
 		const node0 = game[0];
-		expect(node0.fen);
+		expect(node0.fen).toBe(FULL_STARTING_POSITION);
+		expect(node0.variations).toStrictEqual([1]);
+		expect(node0.annotation.comments).toStrictEqual(['King pawn opening']);
+
+		const node1 = game[1];
+		expect(node1.fen).not.toBeDefined();
+		expect(node1.move).toBe('e4');
+		expect(node1.image).toBe(img1);
+		expect(node1.variations).toStrictEqual([2]);
+		expect(node1.annotation).toStrictEqual({ comments: [], markers: [] });
+
+		const node2 = game[2];
+		expect(node2.fen).not.toBeDefined();
+		expect(node2.move).toBe('e5');
+		expect(node2.image).toBe(img2);
+		expect(node2.variations).toStrictEqual([]);
+		expect(node2.annotation).toStrictEqual({
+			comments: [],
+			markers: [
+				{
+					colour: 'green',
+					from: 'e4',
+					type: 'circle',
+				},
+				{
+					colour: 'red',
+					from: 'g1',
+					to: 'f3',
+					type: 'arrow',
+				},
+			],
+		});
 	});
 
-	it('allows optional image block and optional question prefix moves', () => {
-		const input = {
-			s: {
-				a: [{ s: 'Nf3', i: 1 }],
+	it('allows to be the starting position', () => {
+		const input: RawCard = [
+			{
+				f: FULL_STARTING_POSITION,
+				v: [1],
 			},
-		};
+			{
+				m: 'Nf3',
+			},
+		];
 
-		const config = translateRawCard(input);
+		const card = translateRawCard(input, false);
+		expect(card.startingComment).toStrictEqual([]);
+		expect(card.pgn).toBeDefined();
+		expect(card.pgn).toBe('1. Nf3 *');
+		expect(card.isQuestion).toBe(false);
 
-		expect(config.images).toBeUndefined();
-		expect(config.session.game.questionMoves).toHaveLength(0);
-		expect(config.session.game.answerMoves).toHaveLength(1);
-		expect(config.session.game.answerMoves[0].san).toBe('Nf3');
+		const game = card.game;
+		expect(game).toBeDefined();
+		expect(game.length).toBe(2);
+
+		const node0 = game[0];
+		expect(node0.fen).toBe(FULL_STARTING_POSITION);
+		expect(node0.variations).toStrictEqual([1]);
+		expect(node0.annotation.comments).toStrictEqual([]);
+
+		const node1 = game[1];
+		expect(node1.fen).not.toBeDefined();
+		expect(node1.move).toBe('Nf3');
+		expect(node1.variations).toStrictEqual([]);
+		expect(node1.annotation).toStrictEqual({ comments: [], markers: [] });
 	});
 
 	it('throws a human-readable validation error for invalid marker format', () => {
-		const input = {
-			s: {
-				a: [{ s: 'e5', m: ['invalid_marker'] }],
+		const input: RawCard = [
+			{
+				f: FULL_STARTING_POSITION,
+				v: [1],
 			},
-		};
+			{
+				m: 'e4',
+				A: ['xyz'],
+			},
+		];
 
-		expect(() => translateRawCard(input)).toThrowError(
+		expect(() => translateRawCard(input, false)).toThrow(
 			/Invalid card configuration.*Invalid marker format/i,
 		);
-	});
-
-	it('throws a validation error when required answer moves array is missing', () => {
-		const input = {
-			s: {
-				m: [{ s: 'e4' }],
-				// missing 'a'
-			},
-		};
-
-		expect(() => translateRawCard(input)).toThrowError(
-			/Invalid card configuration/i,
-		);
-	});
-
-	describe('Game graphs', () => {
-		it('should transform a game graph', async () => {
-			const input: RawCard = {
-				i: ['question.svg', 'answer1.svg', 'answer2.svg'],
-				s: {
-					// This game graph represents these opening transpositions:
-					//
-					// 1. d4 d5 2. Nf3 Nf6 -\
-					//                       -> 3. c4 e6
-					// 1. Nf3 d5 2. d4 Nf6 -/
-					m: [
-						[
-							{
-								s: 'd4',
-								i: 1,
-								c: ['Queen pawn opening'],
-								n: 1,
-							},
-							{
-								s: 'Nf3',
-								i: 7,
-								c: ['Zukertort opening'],
-								n: 6,
-							},
-						],
-						[
-							{
-								i: 2,
-								s: 'd5',
-								n: 2,
-							},
-						],
-						[
-							{
-								i: 3,
-								s: 'Nf3',
-								n: 3,
-							},
-						],
-						[
-							{
-								i: 4,
-								s: 'Nf6',
-								n: 4,
-							},
-						],
-						[
-							{
-								i: 5,
-								s: 'c4',
-								n: 5,
-							},
-						],
-						[
-							{
-								i: 6,
-								s: 'e6',
-							},
-						],
-						[
-							{
-								i: 8,
-								s: 'd5',
-								n: 7,
-							},
-						],
-						[
-							{
-								i: 9,
-								s: 'd4',
-								n: 8,
-							},
-						],
-						[
-							{
-								i: 10,
-								s: 'Nf6',
-								n: 4,
-							},
-						],
-					],
-					a: [
-						{ s: 'Nf6', i: 11 },
-						{ s: 'g3', i: 12 },
-					],
-				},
-			};
-
-			const config = translateRawCard(input, false);
-			const game = config.session.game;
-
-			expect(game.questionMoves.length).toBe(input.s.m!.length);
-
-			const nodes = game.questionMoves;
-			expect(nodes.length).toBe(9);
-
-			expect(nodes[0].length).toBe(2);
-			expect(nodes[0][0].next).toBe(1);
-			expect(nodes[0][1].next).toBe(6);
-			expect(nodes[0][0].id).toBe(1);
-			expect(nodes[0][1].id).toBe(7);
-
-			expect(nodes[1].length).toBe(1);
-			expect(nodes[1][0].next).toBe(2);
-			expect(nodes[1][0].id).toBe(2);
-
-			expect(nodes[2].length).toBe(1);
-			expect(nodes[2][0].next).toBe(3);
-			expect(nodes[2][0].id).toBe(3);
-
-			expect(nodes[3].length).toBe(1);
-			expect(nodes[3][0].next).toBe(4);
-			expect(nodes[3][0].id).toBe(4);
-
-			expect(nodes[4].length).toBe(1);
-			expect(nodes[4][0].next).toBe(5);
-			expect(nodes[4][0].id).toBe(5);
-
-			expect(nodes[5].length).toBe(1);
-			expect(nodes[5][0].next).not.toBeDefined();
-			expect(nodes[5][0].id).toBe(6);
-
-			expect(nodes[6].length).toBe(1);
-			expect(nodes[6][0].next).toBe(7);
-			expect(nodes[6][0].id).toBe(8);
-
-			expect(nodes[7].length).toBe(1);
-			expect(nodes[7][0].next).toBe(8);
-			expect(nodes[7][0].id).toBe(9);
-
-			expect(nodes[8].length).toBe(1);
-			expect(nodes[8][0].next).toBe(4);
-			expect(nodes[8][0].id).toBe(10);
-
-			await expect(game).toMatchFileSnapshot('__snapshots__/graph.snap');
-		});
 	});
 });
