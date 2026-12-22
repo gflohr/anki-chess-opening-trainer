@@ -21,20 +21,25 @@
 	let canGoForward = $state(true);
 
 	let selectedBoardId = $state<number | null>(null);
-	let boardImg = $derived.by(() => {
+	let questionNode = $derived.by(() => {
 		if (card.game) {
-			if (selectedBoardId === null) {
-				// Find the first card without a next pointer. This must be
-				// a question.
-				const answerIndex = card.game.findIndex(n => !n.next);
-				if (answerIndex < 0) {
-					throw new Error('Cannot find any answer on card!');
-				}
-				const questionNode = card.game.find(n => n.variations?.includes(answerIndex));
-				if (!questionNode) {
-					throw new Error('Cannot find question on card!');
-				}
+			// Find the first card without a next pointer. This must be
+			// a question.
+			const answerIndex = card.game.findIndex(n => !n.next);
+			if (answerIndex < 0) {
+				throw new Error('Cannot find any answer on card!');
+			}
+			const node = card.game.find(n => n.variations?.includes(answerIndex));
+			if (!node) {
+				throw new Error('Cannot find question on card!');
+			}
 
+			return node;
+		}
+	});
+	let boardImg = $derived.by(() => {
+		if (questionNode && card.game) {
+			if (selectedBoardId === null) {
 				if (card.isQuestion) {
 					return makeImagePath(questionNode.image) ?? '';
 				} else {
@@ -85,14 +90,14 @@
 	</section>
 
 	<section class="moves-section">
-	<!--
 		<Moves
 			pcard={card}
 			bind:this={movesComponent}
 			bind:selectedBoardId
 			bind:canGoBackwards
 			bind:canGoForward
-		/>-->
+			bind:questionNode
+		/>
 		<Toolbar
 			bind:isBoardHidden
 			{canGoBackwards}

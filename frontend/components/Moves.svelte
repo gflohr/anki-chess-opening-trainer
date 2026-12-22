@@ -1,15 +1,14 @@
 <script lang="ts">
-    import { createDataTransfer } from '@testing-library/user-event/dist/cjs/utils/index.js';
-    import { rawCheck } from 'valibot';
 	import type { Card } from '../domain/card.js';
     import { GameGraphService, type MoveCell, type MoveRow, type NavLookup } from '../domain/game-graph-service.js';
-	import type { GameNode, GraphMove, Move } from '../domain/types.js';
+	import type { GameNode } from '../domain/types.js';
 
 	interface Props {
 		pcard: Partial<Card>;
 		selectedBoardId: number | null;
 		canGoBackwards: boolean;
 		canGoForward: boolean;
+		questionNode: GameNode | undefined;
 	}
 
 	let {
@@ -17,22 +16,22 @@
 		selectedBoardId = $bindable<number | null>(null),
 		canGoBackwards = $bindable(true),
 		canGoForward = $bindable(true),
+		questionNode = $bindable<GameNode | undefined>(undefined),
 	}: Props = $props();
 
 	let graphService = $derived.by(() => {
 		const card = pcard as Card;
-		const game = card?.session?.game;
-		return new GameGraphService(game.questionMoves ?? []);
-    });
+		const game = card.game ?? [];
+
+		return new GameGraphService(game, questionNode, card.isQuestion);
+	});
 
 	/**
 	 * Group played history moves into pairs of (White, Black) rows.
 	 */
 	let rows = $derived.by(() => {
 		const card = pcard as Card;
-		const rows = card.isQuestion
-			? graphService.generateMoveRows(selectedBoardId, card.images)
-			: graphService.generateMoveRows(selectedBoardId, card.images, card.session.game.answerMoves);
+		const rows = graphService.generateMoveRows(selectedBoardId, card.firstMove);
 
 		return rows;
 	});
@@ -116,6 +115,8 @@
 	}
 
 	function hasPreviousMove(): boolean {
+		return false;
+
 		const card = pcard as Card;
 
 		if (selectedBoardId === null) {
@@ -134,6 +135,8 @@
 	}
 
 	function hasNextMove(): boolean {
+		return false;
+
 		const card = pcard as Card;
 
 		if (selectedBoardId === null) {
@@ -225,7 +228,7 @@
 					>
 						{#if row.white}
 							<span class="move-cell" class:correct={row.white.status === 'correct'} class:wrong={row.white.status === 'wrong'} class:missing={row.white.status === 'missing'}>
-								{row.white.san}
+								{row.white.move}
 								{#if getStatusIcon(row.white.status)}
 									<i class="bi {getStatusIcon(row.white.status)}"></i>
 								{/if}
@@ -242,7 +245,7 @@
 					>
 						{#if row.black}
 							<span class="move-cell" class:correct={row.black.status === 'correct'} class:wrong={row.black.status === 'wrong'} class:missing={row.black.status === 'missing'}>
-								{row.black.san}
+								{row.black.move}
 								{#if getStatusIcon(row.black.status)}
 									<i class="bi {getStatusIcon(row.black.status)}"></i>
 								{/if}
