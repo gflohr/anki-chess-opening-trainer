@@ -14,8 +14,10 @@ const rawCardSchema = v.array(
 		 */
 		f: v.optional(v.string()),
 
-		/** SVG image, if present. Optional. */
-		i: v.optional(v.pipe(v.string(), v.length(76))),
+		/**
+		 * SVG image, if present. Optional. Prefix and extension are omitted.
+		 */
+		i: v.optional(v.pipe(v.string(), v.length(54))),
 
 		/** Move in SAN leading to here, if not root. */
 		m: v.optional(v.pipe(v.string(), v.minLength(2))),

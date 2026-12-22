@@ -4,10 +4,8 @@ import { FULL_STARTING_POSITION } from './types.js';
 
 describe('translateRawCard', () => {
 	it('successfully parses a valid complete configuration', () => {
-		const img1 =
-			'chess-opening-trainer-1794055131320-4fd07c327d64fc91305992f0a7f43cdc85844cba';
-		const img2 =
-			'chess-opening-trainer-1794055131320-b2e30adf8b29c8e7089f0fb088774752b5913743';
+		const img1 = '1794055131320-4fd07c327d64fc91305992f0a7f43cdc85844cba';
+		const img2 = '1794055131320-b2e30adf8b29c8e7089f0fb088774752b5913743';
 
 		const input: RawCard = [
 			{

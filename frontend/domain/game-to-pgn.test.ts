@@ -959,6 +959,10 @@ describe('Game to PGN', () => {
 		});
 	});
 
+	describe('Comments', () => {
+		it('should display comments', () => {});
+	});
+
 	describe('Errors', () => {
 		it('should throw an exception for a missing variation', () => {
 			const game: Game = [

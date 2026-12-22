@@ -1,44 +1,91 @@
 <script>
-window.card = {
-	i: [
-		'/chess-opening-trainer-initial.svg',
-		'/chess-opening-trainer-e4.svg',
-		'/chess-opening-trainer-e5.svg',
-		'/chess-opening-trainer-Nf3.svg',
-		'/chess-opening-trainer-Nc6.svg',
-		'/chess-opening-trainer-Bc4.svg',
-		'/chess-opening-trainer-Nf6.svg',
-		'/chess-opening-trainer-Ng5.svg',
-		'/chess-opening-trainer-d5.svg',
-		'/chess-opening-trainer-exd5.svg',
-		'/chess-opening-trainer-b5.svg',
-		'/chess-opening-trainer-Na5.svg',
-		'/chess-opening-trainer-Nd4.svg',
-		'/chess-opening-trainer-Nxd5.svg',
-		'/chess-opening-trainer-Nb4.svg',
-	],
-	s: {
-		m: [
-			[{ s: 'e4', i: 1, n: 1 }],  // Node 0
-			[{ s: 'e5', i: 2, n: 2 }],  // Node 1
-			[{ s: 'Nf3', i: 3, n: 3 }], // Node 2
-			[{ s: 'Nc6', i: 4, n: 4 }], // Node 3
-			[{ s: 'Bc4', i: 5, n: 5 }], // Node 4
-			[{ s: 'Nf6', i: 6, n: 6 }], // Node 5
-			[{ s: 'Ng5', i: 7, n: 7 }], // Node 6
-			[{ s: 'd5', i: 8, n: 8 }],  // Node 7
-			[{ s: 'exd5', i: 9 }],      // Node 8
-		],
-		a: [
-			{ s: 'b5', i: 10 },
-			{ s: 'Na5', i: 11 },
-			{ s: 'Nd4', i: 12 },
-			{ s: 'Nxd5', i: 13 },
-			{ s: 'Nb4', i: 14 },
-		],
+window.card = [
+	{
+		f: '',
+		i: '0000000000000-00000000000000000000000000000000-initial',
+		v: [1],
+		s: ['This is the Italian Game. It is also known as Giuoco Piano.'],
+		x: 1,
 	},
-	c: ['This is the Italian Game.', 'It is also known as Giuco Piano.'],
-};
+	{
+		i: '0000000000000-00000000000000000000000000000000-0000-e4',
+		m: 'e4',
+		v: [2],
+		x: 2,
+	},
+	{
+		i: '0000000000000-00000000000000000000000000000000-0000-e5',
+		m: 'e5',
+		v: [3],
+		x: 3,
+	},
+	{
+		i: '0000000000000-00000000000000000000000000000000-000-Nf3',
+		m: 'Nf3',
+		v: [4],
+		x: 4,
+	},
+	{
+		i: '0000000000000-00000000000000000000000000000000-000-Nc6',
+		m: 'Nc6',
+		v: [5],
+		x: 5,
+	},
+	{
+		i: '0000000000000-00000000000000000000000000000000-000-Bc4',
+		m: 'Bc4',
+		v: [6],
+		x: 6,
+	},
+	{
+		i: '0000000000000-00000000000000000000000000000000-000-Nf6',
+		m: 'Nf6',
+		v: [7],
+		x: 7,
+	},
+	{
+		i: '0000000000000-00000000000000000000000000000000-000-Ng5',
+		m: 'Ng5',
+		v: [8],
+		x: 8,
+	},
+	{
+		i: '0000000000000-00000000000000000000000000000000-0000-d5',
+		m: 'd5',
+		v: [9],
+		x: 9,
+	},
+	{
+		i: '0000000000000-00000000000000000000000000000000-00-exd5',
+		m: 'exd5',
+		v: [10, 11, 12, 13, 14],
+		x: 10,
+	},
+	{
+		i: '0000000000000-00000000000000000000000000000000-0000-b5',
+		m: 'b5',
+		x: 11,
+	},
+	{
+		i: '0000000000000-00000000000000000000000000000000-000-Na5',
+		m: 'Na5',
+		x: 12,
+	},
+	{
+		i: '0000000000000-00000000000000000000000000000000-000-Nd4',
+		m: 'Nd4',
+		x: 13,
+	},
+	{
+		i: '0000000000000-00000000000000000000000000000000-00-Nxb5',
+		m: 'Nxb54',
+		x: 14,
+	},
+	{
+		i: '0000000000000-00000000000000000000000000000000-000-Nb4',
+		m: 'Nb4',
+	},
+];
 </script>
 <div id="app"></div>
 <script type="module" src="/frontend/main.ts"></script>
