@@ -87,10 +87,12 @@ describe('Moves Component', () => {
 				{
 					move: 'Nf3',
 					image: 'answer1.svg',
+					status: 'missing',
 				},
 				{
 					move: 'Bc4',
 					image: 'answer2.svg',
+					status: 'correct',
 				},
 			],
 			firstMove: 'w',

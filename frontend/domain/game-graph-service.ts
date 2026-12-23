@@ -89,6 +89,7 @@ export class GameGraphService {
 					move: answer.move!,
 					active,
 					clickable: !active,
+					status: answer.status,
 				};
 
 				currentRow ??= { moveNumber };

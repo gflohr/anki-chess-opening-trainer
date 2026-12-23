@@ -118,4 +118,7 @@ export interface GameNode {
 
 	/** Move annotations. */
 	annotation: MoveAnnotation;
+
+	/** Status (answer only). */
+	status?: 'correct' | 'wrong' | 'missing';
 }
