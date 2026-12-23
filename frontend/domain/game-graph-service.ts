@@ -7,6 +7,7 @@ export interface NavLookup {
 }
 
 export interface MoveCell {
+	id: number;
 	move: string;
 	clickable?: boolean;
 	active?: boolean;
@@ -45,7 +46,7 @@ export class GameGraphService {
 			moveNumber = 1;
 		}
 
-		while (node.variations?.length && node !== this.questionNode) {
+		while (node.variations?.length) {
 			if (!currentRow) {
 				currentRow = {
 					moveNumber,
@@ -63,6 +64,7 @@ export class GameGraphService {
 			const mainIndex = node.variations[0];
 			const nextNode = this.game[mainIndex];
 			const cell: MoveCell = {
+				id: mainIndex,
 				move: nextNode.move!,
 			};
 			cell.active = mainIndex === selectedBoardId;
@@ -77,8 +79,11 @@ export class GameGraphService {
 				++moveNumber;
 			}
 
-			node = this.game[node.variations[0]];
 			isWhite = !isWhite;
+			if (nextNode === this.questionNode) {
+				break;
+			}
+			node = this.game[node.variations[0]];
 		}
 
 		if (!this.isQuestion && this.questionNode?.variations) {
@@ -86,6 +91,7 @@ export class GameGraphService {
 				const answer = this.game[i];
 				const active = i === selectedBoardId;
 				const cell: MoveCell = {
+					id: i,
 					move: answer.move!,
 					active,
 					clickable: !active,

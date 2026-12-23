@@ -6,7 +6,7 @@ import type { Card } from '../domain/card.js';
 import { FULL_STARTING_POSITION } from '../domain/types';
 
 describe('Moves Component', () => {
-	describe.skip('Question Side', () => {
+	describe('Question Side', () => {
 		const mockCard: Partial<Card> = {
 			isQuestion: true,
 			game: [
@@ -43,7 +43,7 @@ describe('Moves Component', () => {
 		} as Partial<Card>;
 
 		it('renders question moves correctly and hides answers', () => {
-			render(Moves, { pcard: mockCard });
+			render(Moves, { pcard: mockCard, questionNode: mockCard.game![2] });
 
 			expect(screen.queryByText('e4')).not.toBeNull();
 			expect(screen.queryByText('e5')).not.toBeNull();
@@ -52,13 +52,17 @@ describe('Moves Component', () => {
 		});
 
 		it('sets the final leaf as active and non-clickable by default on the question side', () => {
-			render(Moves, { pcard: mockCard });
+			render(Moves, {
+				pcard: mockCard,
+				questionNode: mockCard.game![2],
+				selectedBoardId: 2,
+			});
 
 			const e4Cell = screen.getByText('e4').closest('td');
 			const e5Cell = screen.getByText('e5').closest('td');
 
 			// Non-leaf (e4) should be clickable (since it's not active)
-			expect(e4Cell?.classList.contains('clickable')).toBe(false);
+			expect(e4Cell?.classList.contains('clickable')).toBe(true);
 			expect(e4Cell?.classList.contains('active-move')).toBe(false);
 
 			// Final leaf (e5) should be active and NOT clickable
@@ -136,8 +140,12 @@ describe('Moves Component', () => {
 			expect(bc4Cell?.classList.contains('active-move')).toBe(false);
 		});
 
-		it.skip('allows clicking the question move', async () => {
-			render(Moves, { pcard: mockCard });
+		it('allows clicking the question move', async () => {
+			render(Moves, {
+				pcard: mockCard,
+				questionNode: mockCard.game![2],
+				selectedBoardId: 3,
+			});
 
 			const e5Cell = screen.getByText('e5').closest('td');
 			const nf3Cell = screen.getByText('Nf3').closest('td');
@@ -158,8 +166,12 @@ describe('Moves Component', () => {
 			expect(bc4Cell?.classList.contains('active-move')).toBe(false);
 		});
 
-		it.skip('allows clicking the other answer move', async () => {
-			render(Moves, { pcard: mockCard });
+		it('allows clicking the other answer move', async () => {
+			render(Moves, {
+				pcard: mockCard,
+				questionNode: mockCard.game![2],
+				selectedBoardId: 3,
+			});
 
 			const e5Cell = screen.getByText('e5').closest('td');
 			const nf3Cell = screen.getByText('Nf3').closest('td');

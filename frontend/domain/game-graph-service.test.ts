@@ -22,23 +22,37 @@ describe('GameGraphService', () => {
 			expect(rows).toEqual([
 				{
 					moveNumber: 1,
-					white: { move: 'e4', active: false, clickable: true },
-					black: { move: 'e5', active: true, clickable: false },
-				},
-				{
-					moveNumber: 2,
 					white: {
+						id: 1,
+						move: 'e4',
 						active: false,
 						clickable: true,
-						move: 'Nf3',
+					},
+					black: {
+						id: 2,
+						move: 'e5',
+						active: true,
+						clickable: false,
 					},
 				},
 				{
 					moveNumber: 2,
 					white: {
+						id: 3,
+						move: 'Nf3',
 						active: false,
 						clickable: true,
+						status: undefined,
+					},
+				},
+				{
+					moveNumber: 2,
+					white: {
+						id: 4,
 						move: 'Bc4',
+						active: false,
+						clickable: true,
+						status: undefined,
 					},
 				},
 			]);
@@ -52,8 +66,18 @@ describe('GameGraphService', () => {
 			expect(rows).toEqual([
 				{
 					moveNumber: 1,
-					white: { move: 'e4', active: true, clickable: false },
-					black: { move: 'e5', active: false, clickable: true },
+					white: {
+						id: 1,
+						move: 'e4',
+						active: true,
+						clickable: false,
+					},
+					black: {
+						id: 2,
+						move: 'e5',
+						active: false,
+						clickable: true,
+					},
 				},
 			]);
 		});
@@ -71,11 +95,21 @@ describe('GameGraphService', () => {
 			expect(rows).toEqual([
 				{
 					moveNumber: 1,
-					black: { move: 'c5', active: false, clickable: true },
+					black: {
+						id: 1,
+						move: 'c5',
+						active: false,
+						clickable: true,
+					},
 				},
 				{
 					moveNumber: 2,
-					white: { move: 'Nf3', active: false, clickable: true },
+					white: {
+						id: 2,
+						move: 'Nf3',
+						active: false,
+						clickable: true,
+					},
 				},
 			]);
 		});
@@ -93,11 +127,21 @@ describe('GameGraphService', () => {
 			expect(rows).toEqual([
 				{
 					moveNumber: 2,
-					black: { move: 'Nc6', active: true, clickable: false },
+					black: {
+						id: 1,
+						move: 'Nc6',
+						active: true,
+						clickable: false,
+					},
 				},
 				{
 					moveNumber: 3,
-					white: { move: 'Bb5', active: false, clickable: true },
+					white: {
+						id: 2,
+						move: 'Bb5',
+						active: false,
+						clickable: true,
+					},
 				},
 			]);
 		});
