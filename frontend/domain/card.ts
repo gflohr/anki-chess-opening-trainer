@@ -148,7 +148,9 @@ export function translateRawCard(input: unknown, isQuestion: boolean): Card {
 			colour = 'w';
 		}
 	} else {
-		throw new Error('Invalid card configuration: Cannot determine side to move!');
+		throw new Error(
+			'Invalid card configuration: Cannot determine side to move!',
+		);
 	}
 
 	const card: Card = {
@@ -183,11 +185,7 @@ export function translateRawCard(input: unknown, isQuestion: boolean): Card {
 	}
 
 	if (card.game.length && card.game[0].fen) {
-		try {
-			card.pgn = gameToPgn(card.game);
-		} catch (e) {
-			console.error('Error generating PGN from game graph:', e);
-		}
+		card.pgn = gameToPgn(card.game);
 	}
 
 	return card;

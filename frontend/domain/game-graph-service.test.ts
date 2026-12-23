@@ -1,153 +1,103 @@
 import { describe, expect, it } from 'vitest';
 import { GameGraphService } from './game-graph-service';
-import type { GameGraph } from './types';
+import { FULL_STARTING_POSITION, type GameNode } from './types';
 
-describe('Game graph service', () => {
-	describe('findLeaf()', () => {
-		it('should find a leave', () => {
-			// Base line: 1. d4 d5 2. Bf4 Nf6 3. Nf3 e6 4. e3 Bd6
-			// Encode all transpositions between 1. d4 and 4. e3.
-			const graph: GameGraph = [
-				[{ san: 'd4', id: 1, next: 1 }],
-				[
-					{ san: 'd5', id: 2, next: 2 },
-					{ san: 'Nf6', id: 3, next: 9 },
-					{ san: 'e6', id: 4, next: 13 },
-				],
-				[
-					{ san: 'Bf4', id: 5, next: 3 },
-					{ san: 'Nf3', id: 6, next: 15 },
-				],
-				[
-					{ san: 'Nf6', id: 7, next: 4 },
-					{ san: 'e6', id: 8, next: 7 },
-				],
-				[{ san: 'Nf3', id: 9, next: 5 }],
-				[{ san: 'e6', id: 10, next: 6 }],
-				[{ san: 'e3', id: 11 }],
-				[{ san: 'Nf3', id: 12, next: 8 }],
-				[{ san: 'Nf6', id: 13, next: 6 }],
-				[
-					{ san: 'Bf4', id: 14, next: 10 },
-					{ san: 'Nf3', id: 15, next: 18 },
-				],
-				[
-					{ san: 'd5', id: 16, next: 4 },
-					{ san: 'e6', id: 17, next: 11 },
-				],
-				[{ san: 'Nf3', id: 18, next: 12 }],
-				[{ san: 'd5', id: 19, next: 6 }],
-				[
-					{ san: 'Bf4', id: 20, next: 14 },
-					{ san: 'Nf3', id: 21, next: 20 },
-				],
-				[
-					{ san: 'd5', id: 22, next: 7 },
-					{ san: 'Nf6', id: 23, next: 11 },
-				],
-				[
-					{ san: 'Nf6', id: 24, next: 16 },
-					{ san: 'e6', id: 25, next: 17 },
-				],
-				[{ san: 'Bf4', id: 26, next: 5 }],
-				[{ san: 'Bf4', id: 27, next: 8 }],
-				[
-					{ san: 'd5', id: 28, next: 16 },
-					{ san: 'e6', id: 29, next: 19 },
-				],
-				[{ san: 'Bf4', id: 30, next: 12 }],
-				[
-					{ san: 'd5', id: 31, next: 17 },
-					{ san: 'Nf6', id: 32, next: 19 },
-				],
-			];
+const MID_FEN = 'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 2';
 
-			const service = new GameGraphService(graph);
-			expect(service.findLeaf()).toStrictEqual({ san: 'e3', id: 11 });
-		});
+describe('GameGraphService', () => {
+	const baseGame: GameNode[] = [
+		{ fen: FULL_STARTING_POSITION, variations: [1] } as GameNode,
+		{ move: 'e4', variations: [2] } as GameNode,
+		{ move: 'e5', variations: [3, 4] } as GameNode,
+		{ move: 'Nf3' } as GameNode,
+		{ move: 'Bc4' } as GameNode,
+	];
 
-		it('should return null for empty game graphs', () => {
-			const service = new GameGraphService([]);
-			expect(service.findLeaf()).toBeNull();
-		});
+	describe('generateMoveRows', () => {
+		it('groups moves into White/Black rows and appends answer variations on the answer side', () => {
+			const service = new GameGraphService(baseGame, baseGame[2], false);
 
-		it('should throw an exception for game graphs with multiple leaves', () => {
-			const graph: GameGraph = [
-				[{ san: 'd4', id: 1, next: 1 }],
-				[{ san: 'd5', id: 2, next: 2 }],
-				[
-					{ san: 'Bf4', id: 3 },
-					{ san: 'c4', id: 4 },
-				],
-			];
-			const service = new GameGraphService(graph);
-			expect(() => service.findLeaf()).toThrow(
-				'Game graph has more than one leaf!',
-			);
-		});
-	});
+			const rows = service.generateMoveRows(2, 'w');
 
-	describe('Navigation Lookup', () => {
-		it('should build the navigation lookup table for the question side', () => {
-			const graph: GameGraph = [
-				[{ san: 'd4', id: 1, next: 1 }],
-				[{ san: 'd5', id: 2 }],
-			];
-
-			const service = new GameGraphService(graph);
-			expect(service.navigationLookup()).toStrictEqual([
+			expect(rows).toEqual([
 				{
-					prev: null,
-					next: 1,
+					moveNumber: 1,
+					white: { move: 'e4', active: false, clickable: true },
+					black: { move: 'e5', active: true, clickable: false },
 				},
 				{
-					prev: 0,
-					next: 2,
+					moveNumber: 2,
+					white: {
+						active: false,
+						clickable: true,
+						move: 'Nf3',
+					},
 				},
 				{
-					prev: 1,
-					next: null,
+					moveNumber: 2,
+					white: {
+						active: false,
+						clickable: true,
+						move: 'Bc4',
+					},
 				},
 			]);
 		});
 
-		it('should build the navigation lookup table for the question side', () => {
-			const graph: GameGraph = [
-				[{ san: 'd4', id: 1, next: 1 }],
-				[{ san: 'd5', id: 2 }],
-			];
+		it('stops at questionNode and omits answer variations on the question side', () => {
+			const service = new GameGraphService(baseGame, baseGame[2], true);
 
-			const service = new GameGraphService(graph);
+			const rows = service.generateMoveRows(1, 'w');
 
-			const answerMoves = [
-				{ san: 'Bf4', id: 3 },
-				{ san: 'c4', id: 4 },
-				{ san: 'Nf3', id: 5 },
+			expect(rows).toEqual([
+				{
+					moveNumber: 1,
+					white: { move: 'e4', active: true, clickable: false },
+					black: { move: 'e5', active: false, clickable: true },
+				},
+			]);
+		});
+
+		it('respects firstMove when starting on Black', () => {
+			const game: GameNode[] = [
+				{ fen: '', variations: [1] } as GameNode,
+				{ move: 'c5', variations: [2] } as GameNode,
+				{ move: 'Nf3' } as GameNode,
 			];
-			expect(service.navigationLookup(answerMoves)).toStrictEqual([
+			const service = new GameGraphService(game, undefined, true);
+
+			const rows = service.generateMoveRows(null, 'b');
+
+			expect(rows).toEqual([
 				{
-					prev: null,
-					next: 1,
+					moveNumber: 1,
+					black: { move: 'c5', active: false, clickable: true },
 				},
 				{
-					prev: 0,
-					next: 2,
+					moveNumber: 2,
+					white: { move: 'Nf3', active: false, clickable: true },
+				},
+			]);
+		});
+
+		it('derives the starting moveNumber from node 0 FEN', () => {
+			const game: GameNode[] = [
+				{ fen: MID_FEN, variations: [1] } as GameNode,
+				{ move: 'Nc6', variations: [2] } as GameNode,
+				{ move: 'Bb5' } as GameNode,
+			];
+			const service = new GameGraphService(game, undefined, true);
+
+			const rows = service.generateMoveRows(1, 'b');
+
+			expect(rows).toEqual([
+				{
+					moveNumber: 2,
+					black: { move: 'Nc6', active: true, clickable: false },
 				},
 				{
-					prev: 1,
-					next: 3,
-				},
-				{
-					prev: 2,
-					next: 4,
-				},
-				{
-					prev: 3,
-					next: 5,
-				},
-				{
-					prev: 4,
-					next: null,
+					moveNumber: 3,
+					white: { move: 'Bb5', active: false, clickable: true },
 				},
 			]);
 		});

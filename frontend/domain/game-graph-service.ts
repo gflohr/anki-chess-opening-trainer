@@ -20,17 +20,16 @@ export interface MoveRow {
 }
 
 export class GameGraphService {
-	constructor(private readonly game: GameNode[], private readonly questionNode?: GameNode, private readonly isQuestion = false) {}
+	constructor(
+		private readonly game: GameNode[],
+		private readonly questionNode?: GameNode,
+		private readonly isQuestion = false,
+	) {}
 
 	/**
 	 * Group played history moves into pairs of (White, Black) cells.
 	 */
 	generateMoveRows(selectedBoardId: number | null, firstMove: 'w' | 'b') {
-		const answerIndices = this.questionNode?.variations ?? [];
-		const excludedIndices = new Set(answerIndices);
-		const nodes = this.game.filter((_, index) => !excludedIndices.has(index));
-		console.log(this.game);
-		console.log(nodes);
 		const rows: MoveRow[] = [];
 
 		let currentRow: MoveRow | undefined = undefined;
@@ -67,7 +66,7 @@ export class GameGraphService {
 				move: nextNode.move!,
 			};
 			cell.active = mainIndex === selectedBoardId;
-			cell.clickable = true;
+			cell.clickable = !cell.active;
 
 			if (isWhite) {
 				currentRow.white = cell;
@@ -86,7 +85,27 @@ export class GameGraphService {
 			rows.push(currentRow);
 		}
 
-		console.log(rows);
+		if (!this.isQuestion && this.questionNode?.variations) {
+			for (const i of this.questionNode.variations) {
+				const answer = this.game[i];
+				const active = i === selectedBoardId;
+				const cell: MoveCell = {
+					move: answer.move!,
+					active,
+					clickable: !active,
+				};
+				const row: MoveRow = { moveNumber };
+
+				if (isWhite) {
+					row.white = cell;
+				} else {
+					row.black = cell;
+				}
+
+				rows.push(row);
+			}
+		}
+
 		return rows;
 	}
 }
