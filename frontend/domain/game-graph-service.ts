@@ -81,10 +81,6 @@ export class GameGraphService {
 			isWhite = !isWhite;
 		}
 
-		if (currentRow) {
-			rows.push(currentRow);
-		}
-
 		if (!this.isQuestion && this.questionNode?.variations) {
 			for (const i of this.questionNode.variations) {
 				const answer = this.game[i];
@@ -94,16 +90,23 @@ export class GameGraphService {
 					active,
 					clickable: !active,
 				};
-				const row: MoveRow = { moveNumber };
+
+				currentRow ??= { moveNumber };
 
 				if (isWhite) {
-					row.white = cell;
+					currentRow.white = cell;
 				} else {
-					row.black = cell;
+					currentRow.black = cell;
 				}
 
-				rows.push(row);
+				rows.push(currentRow);
+
+				currentRow = undefined;
 			}
+		}
+
+		if (currentRow) {
+			rows.push(currentRow);
 		}
 
 		return rows;
